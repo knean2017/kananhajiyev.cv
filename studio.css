@@ -251,7 +251,29 @@ html:has(.egg-konami[open]){overflow:hidden}
  .gallery .project.pending-reveal:not(:focus-within){opacity:0;pointer-events:none}
 }
 
-.mail-options{display:flex;align-items:center;flex-wrap:wrap;gap:0 24px;margin-top:10px;color:#c3c8d2;font-size:15px}
-.mail-options a,.copy-email:not([hidden]){display:inline-flex;align-items:center;gap:7px;min-height:44px}
-.copy-email{color:inherit;background:none;border:0;padding:0;font:inherit;cursor:pointer}
-.mail-options :is(a,button):hover{color:white;text-decoration:underline;text-underline-offset:4px}
+.email-picker{position:relative;width:fit-content;max-width:100%}
+.mail{list-style:none;display:flex;align-items:center;gap:.32em;min-height:44px;cursor:pointer;overflow-wrap:anywhere}
+.mail::-webkit-details-marker{display:none}
+.email-picker svg{width:18px;height:18px;flex:none;stroke:currentColor;stroke-width:1.55;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.mail svg{width:.68em;height:.68em;color:#aabaff}
+.email-picker[open] .mail svg{transform:rotate(180deg)}
+.mail-options{
+  position:absolute;bottom:calc(100% + 10px);left:0;z-index:5;
+  width:min(238px,90vw);padding:6px;border:1px solid #ffffff26;
+  border-radius:16px;background:#232833;color:white;box-shadow:0 14px 36px #0004;
+  font-size:15px;transform-origin:bottom left;
+}
+.email-picker.below .mail-options{bottom:auto;top:calc(100% + 10px);transform-origin:top left}
+.mail-options a,.copy-email:not([hidden]){display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:8px 12px;border-radius:10px}
+.mail-options svg{color:#aabaff}
+.mail-options a span{margin-left:auto;color:#aabaff}
+.copy-email{color:inherit;background:none;border:0;font:inherit;cursor:pointer;text-align:left}
+.mail-options :is(a,button):is(:hover,:focus-visible){background:#ffffff12;text-decoration:none;outline-offset:-2px}
+.mail:focus-visible{outline:2px solid #aabaff;outline-offset:4px}
+@media(prefers-reduced-motion:no-preference){
+  .mail svg{transition:transform .24s ease}
+  .email-picker::details-content{transition:content-visibility .16s allow-discrete}
+  .mail-options{transition:opacity .16s,transform .2s cubic-bezier(.2,.7,.25,1)}
+  .email-picker:not([open]) .mail-options{opacity:0;transform:scale(.94);pointer-events:none}
+  @starting-style{.email-picker[open] .mail-options{opacity:0;transform:scale(.94)}}
+}

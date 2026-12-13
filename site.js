@@ -378,6 +378,24 @@ if (copyEmail) {
   const address = document.querySelector('.mail span');
   const label = copyEmail.querySelector('span');
   let reset;
+  const picker = copyEmail.closest('details');
+  const trigger = picker.querySelector('summary');
+  trigger.addEventListener('click', () => {
+    const rect = trigger.getBoundingClientRect();
+    picker.classList.toggle('below', rect.top < 236 && innerHeight - rect.bottom > 160);
+  });
+  document.addEventListener('click', event => {
+    if (!picker.contains(event.target) || event.target.closest('.mail-options a')) picker.open = false;
+  });
+  document.addEventListener('focusin', event => {
+    if (!picker.contains(event.target)) picker.open = false;
+  });
+  picker.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && picker.open) {
+      picker.open = false;
+      trigger.focus({preventScroll:true});
+    }
+  });
   copyEmail.hidden = false;
   copyEmail.addEventListener('click', async () => {
     clearTimeout(reset);
