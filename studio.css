@@ -1,0 +1,252 @@
+#startup .event-photo {aspect-ratio:1280/769;background:white}
+#startup .event-photo:hover img{transform:none}
+.theme-switch{padding:0;width:42px;height:42px;justify-content:center}
+#experiment button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#experiment{display:grid;grid-template-columns:1fr 1.12fr;padding:clamp(42px,6vw,106px) var(--pad);align-items:center;gap:6vw;background:var(--stock);color:var(--text)}
+.demo-copy small,.network small{font:12px Plex,monospace;text-transform:uppercase;letter-spacing:.06em}
+.demo-copy h2{font-size:clamp(38px,4.6vw,84px);margin:20px 0;line-height:1.02;letter-spacing:-.055em}
+.story-icrr .demo-copy h2,.story-icrr .stage output{font-family:Georgia,serif;font-weight:400}
+.demo-copy p{line-height:1.55;max-width:42ch;font-size:18px}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:26px 0}
+#experiment .choices button{border:1px solid color-mix(in srgb,currentColor 35%,transparent);border-radius:25px;padding:10px 16px;font-size:15px}
+#experiment .choices button[aria-pressed=true],#experiment .choices button:hover{background:var(--text);color:var(--stock)}
+.stage{min-width:0;border-radius:16px;overflow:hidden;background:var(--accent);color:white;text-align:center}
+.stage canvas{display:block;width:min(100%,520px);margin:auto}
+.story-icrr .stage output{display:block;font-size:24px;margin-bottom:24px}
+.network{font:clamp(12px,1.15vw,18px) Plex,monospace;padding:10% 5%;background:radial-gradient(#aaffdf20 1px,transparent 1px) 0 0/16px 16px}
+.network small{color:#a0eacc}
+.coordinator,.workers div{border:1px solid #84dbbe85;border-radius:8px;padding:14px 2px;background:#0a302d}
+.coordinator{margin:20px auto 58px;width:72%;position:relative}
+.coordinator:after,.workers div:before{content:'';position:absolute;bottom:-31px;left:50%;height:30px;border-left:1px solid #82dbbc}
+.workers{display:grid;grid-template-columns:repeat(3,1fr);gap:4%;position:relative}
+.workers:before{content:'';position:absolute;top:-29px;left:15.33%;right:15.33%;border-top:1px solid #82dbbc}
+.workers div{position:relative}
+.workers div:before{top:-30px}
+.workers b{display:block;font-size:1.65em;margin-top:10px;color:#98ffd5}
+.invalid .workers div:last-child{background:#522633;border-color:#ffada4}
+.invalid :is(.workers div:last-child b,output){color:#ffbfb5}
+.network output{display:block;margin:32px 0 12px}
+.story-vestofit .stage{display:grid;padding:4%;gap:4px;background:#e6ded5;color:#322a28}
+.story-vestofit .stage button{display:flex;align-items:center;justify-content:space-evenly;gap:10px;padding:2%;border-radius:10px}
+.story-vestofit .stage button:hover{background:#ffffff50}
+.story-vestofit .stage svg{width:42%;max-width:190px;filter:drop-shadow(0 6px 5px #58402325)}
+.story-vestofit .stage span{width:45%;text-align:left}
+@media(max-width:780px){
+ #experiment{grid-template-columns:minmax(0,1fr)}
+ .demo-copy p{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .story-vestofit .stage svg{animation:caption-enter .34s both}
+ .workers div{transition:background .3s}
+ .workers div:after{content:'';position:absolute;left:calc(50% - 3px);top:-30px;width:6px;height:6px;border-radius:50%;background:#acffdc;animation:packet 1.6s ease-in-out infinite}
+ .invalid .workers div:last-child:after{animation:none;top:-5px;background:#ff9386}
+ @keyframes packet{0%,100%{transform:translateY(0)}50%{transform:translateY(26px)}}
+}
+
+/* The screenshot is the only shared layer. The two sets of copy never overlap. */
+header,.plate.journal,.plate.lab,.plate.wardrobe{view-transition-name:none}
+@media(prefers-reduced-motion:no-preference){
+ :is(.opening,.entering-case,.return-art) .journal-window{view-transition-name:issue}
+ :is(.opening,.entering-case,.return-art) .lab .screen{view-transition-name:console}
+ :is(.opening,.entering-case,.return-art) .wardrobe .look{view-transition-name:closet}
+ /* Fade the outgoing page independently. Lift only matched artwork on return. */
+ ::view-transition-group(*){animation-duration:.86s;animation-timing-function:cubic-bezier(.55,0,.22,1)}
+ ::view-transition-old(root){animation:page-out .48s ease-in-out both}
+ ::view-transition-new(root){animation:caption-enter .6s .1s cubic-bezier(.25,.65,.3,1) both}
+ @keyframes page-out{to{opacity:0;translate:0 -18px}}
+ html:not(.portfolio)::view-transition-image-pair(issue),html:not(.portfolio)::view-transition-image-pair(console),html:not(.portfolio)::view-transition-image-pair(closet){animation:lift .94s ease-in-out both;overflow:hidden;border-radius:9px}
+ .portfolio::view-transition-image-pair(issue), .portfolio::view-transition-image-pair(console), .portfolio::view-transition-image-pair(closet){animation:lift .8s ease-in-out both;overflow:hidden;border-radius:7px}
+ /* Move a single live preview. Blending two differently sized captures doubles the text. */
+ ::view-transition-old(issue),
+ ::view-transition-old(console),
+ ::view-transition-old(closet),
+ ::view-transition-old(project-header){animation:none;opacity:0}
+ html:is(.return-art,.return-nav,.entering-case) header,html:has(.gallery .opening) header{view-transition-name:project-header}
+ ::view-transition-group(project-header){z-index:3}
+ ::view-transition-new(issue),
+ ::view-transition-new(console),
+ ::view-transition-new(closet){animation:none;opacity:1;mix-blend-mode:normal;height:100%;object-fit:fill}
+ ::view-transition-new(project-header){animation:none;mix-blend-mode:normal}
+ @keyframes lift{0%,100%{scale:1}45%{scale:1.08}}
+}
+
+.arcade{position:fixed;inset:0;margin:auto;padding:0;border:none;background:#11121b;color:#f6f5ef;width:100%;height:100%;max-width:none;max-height:none;overscroll-behavior:contain}
+.arcade[open]{display:grid;place-items:center}
+.arcade button{font:inherit;cursor:pointer;border:0;padding:12px 22px;border-radius:30px;background:#f6f5ef;color:#12131e}
+.arcade .exit{position:absolute;right:18px;top:18px;background:#ffffff20;color:white;font-size:25px;width:46px;height:46px;padding:0;z-index:1}
+.egg-matrix{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:100;display:block}
+.lost{text-align:center}
+.lost small,.game output{font:14px Plex,monospace;color:#b3baff}
+.lost strong{display:block;font-size:min(36vw,38vh);line-height:1.1;letter-spacing:-.025em;padding-right:.025em}
+.lost strong i{display:inline-block;color:#a7aeff;font-style:normal}
+.lost p{font-size:clamp(20px,3vw,40px);margin:10px 0 30px}
+.game{text-align:center}
+.game div{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.game canvas{display:block;background:#1c1f36;width:100%;border-radius:14px;touch-action:none}
+.game p{min-height:2.9em;line-height:1.45;margin:15px 0;color:#d0d3ed}
+.arcade .victory{
+  width:100%;min-height:100%;border-radius:0;background:transparent;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;
+}
+.victory svg{width:clamp(56px,8vw,90px);margin-bottom:4vh}
+.victory svg path:last-child{fill:var(--blue)}
+.victory strong{font-size:min(16vw,21vh,148px);letter-spacing:-.08em;line-height:1.05}
+.victory strong span{color:var(--blue)}
+.victory small{font:14px Plex,monospace;margin:18px 0 5vh}
+.victory .return-label{padding:14px 24px;background:var(--ink);color:var(--paper);border-radius:40px}
+.arcade section.victory{width:min(100%,1100px);padding:24px 12px;text-align:center}
+.arcade section.victory strong{font-size:min(15vw,20vh,148px)}
+.end-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.end-actions :is(.leave-game,.restart){background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.end-actions button:hover{background:var(--blue);color:var(--paper)}
+.end-actions button:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+@media(max-width:430px){.end-actions{flex-direction:column}}
+.arcade .victory:focus-visible{outline:none}
+.victory:focus-visible .return-label{outline:2px solid var(--blue);outline-offset:5px}
+@media(prefers-reduced-motion:no-preference){
+ .victory>*{animation:caption-enter .46s cubic-bezier(.2,.75,.24,1) backwards}
+ .victory strong{animation-delay:60ms}
+ .victory small{animation-delay:120ms}
+ .victory .return-label,.victory .end-actions{animation-delay:180ms}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lost strong i{animation:lost-dot 1.2s ease-in-out infinite alternate}
+ @keyframes lost-dot{to{transform:translateY(-.14em) rotate(14deg)}}
+ .arcade[open]{animation:caption-enter .22s both}
+}
+
+
+.casehero .screen img{aspect-ratio:auto 1450/870}
+.casehero .look{aspect-ratio:auto 1440/860}
+.casehero .case-mark{aspect-ratio:1}
+.cvfile .cv{grid-column:1 / -1;justify-self:start}
+@media(max-width:335px){
+ .cvfile .under{grid-column:1/-1;grid-row:3;justify-self:start}
+}
+@media(prefers-reduced-motion:no-preference){
+ .gallery .opening .plate :is(.journal-window,.screen,.look){animation:open-art .17s ease-out forwards}
+ .gallery .opening .projectinfo{transition:opacity .17s;opacity:.55}
+ @keyframes open-art{from{scale:1}to{scale:1.065}}
+ .case-arrival .casehero .plate{animation:case-art .68s cubic-bezier(.2,.72,.2,1) both}
+ .case-arrival .casehero>div:first-child{animation:caption-enter .52s .12s both}
+ @keyframes case-art{from{opacity:.3;translate:0 32px;scale:.95}}
+}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+
+
+@media(prefers-reduced-motion:no-preference){
+ .portfolio::view-transition-old(root){animation-name:case-out}
+ .portfolio::view-transition-new(root){animation-name:gallery-in}
+ @keyframes case-out{to{opacity:0;translate:0 18px}}
+ @keyframes gallery-in{from{opacity:0;translate:0 -22px}}
+ .portfolio::view-transition-group(*){animation-duration:.8s}
+
+}
+
+
+.game button[hidden]{display:inline-block;visibility:hidden}
+.game output{font-size:clamp(11px,3vw,14px)}
+.game b{font-size:clamp(14px,4vw,19px)}
+.lost{width:min(92vw,680px)}
+.codes{display:grid;overflow:hidden}
+.codes strong{grid-area:1/1}
+.codes strong+strong{opacity:0;transform:translateY(90%);color:#b3baff}
+.recovered strong:first-child{opacity:0;transform:translateY(-90%)}
+.recovered strong+strong{opacity:1;transform:none}
+.recovery{width:min(320px,82vw);margin:auto}
+.recovery div:first-child{display:flex;justify-content:space-between;font:13px Plex,monospace;color:#bdc3ff}
+.track{height:4px;border-radius:4px;overflow:hidden;background:#ffffff24;margin-top:14px}
+.track i{display:block;height:100%;background:#a7aeff;transform-origin:left;transform:scaleX(0)}
+.lost p{font-size:clamp(18px,3vw,32px)}
+@media(prefers-reduced-motion:no-preference){
+ .codes strong{transition:transform .65s cubic-bezier(.22,.7,.15,1),opacity .45s}
+ .recovered .lost p,.egg-matrix{animation:fade-up .55s both}
+ @keyframes fade-up{from{opacity:0}to{opacity:1}}
+}
+@media(max-height:510px) and (orientation:landscape){
+ .game p{display:none}
+ .game button{padding:8px 16px}
+}
+
+/* The entry progress follows the viewport, including on a fast fling. */
+@media(prefers-reduced-motion:no-preference){
+ @supports(animation-timeline:view()){
+  .roles article,.event-story,.chapter figure{
+    animation:rise-in linear backwards;
+    animation-timeline:view();
+    animation-range:entry 0% entry 40%;
+  }
+  .roles .employers img{
+    animation:logo-in linear backwards;
+    animation-timeline:view();
+    animation-range:entry 0% entry 100%;
+  }
+  @keyframes rise-in{from{opacity:.28;transform:translateY(26px)}}
+  @keyframes logo-in{from{opacity:.45;transform:translateY(8px) scale(.94)}}
+ }
+}
+
+.egg-konami{
+ background-color:var(--paper);
+ color:var(--ink);
+ background-image:radial-gradient(circle,color-mix(in srgb,var(--blue) 16%, transparent) .8px,transparent 1px);
+ background-size:18px 18px;
+}
+.egg-konami .exit,.game button{background:var(--ink);color:var(--paper)}
+.egg-konami .exit{top:12px;right:14px;width:40px;height:40px}
+.game .pause{position:absolute;top:12px;right:64px;width:40px;height:40px;display:grid;place-items:center;padding:0}
+.game .pause[hidden]{display:none}
+@media(max-height:530px) and (orientation:landscape){
+ .game .pause{right:8px;top:60px}
+ .egg-konami .exit{right:8px;top:10px}
+}
+/* Let the board shrink first, always leaving space for the controls. */
+html:has(.egg-konami[open]){overflow:hidden}
+.egg-konami[open]{height:100dvh;overflow:clip;grid-template-rows:minmax(0,1fr)}
+.egg-konami .game{
+  width:min(91vw,660px,max(320px,calc((100dvh - 250px)*1.23)));
+  max-height:100%;min-height:0;padding:56px 0 22px;
+  display:flex;flex-direction:column;
+}
+.game > :not(.board){flex-shrink:0}
+.game .board{
+  display:grid;place-items:center;container-type:size;
+  flex:0 1 auto;min-height:0;aspect-ratio:16/13;width:100%;margin:14px 0 4px;
+}
+.game .board canvas{width:min(100cqw,calc(100cqh * 16 / 13));height:auto;margin:0}
+.game .serve{align-self:center}
+@media(min-width:930px){
+  .egg-konami .game{padding-top:24px}
+}
+@media(max-height:620px){
+  .game .game-head b{font-size:22px}
+  .game .board{margin:8px 0 0}
+  .game p{display:none}
+  .game small{margin-bottom:10px;font-size:11px}
+}
+.game .game-head{align-items:flex-end}
+.game .game-head b{letter-spacing:-.065em;line-height:1;font-size:clamp(25px,4vw,39px)}
+.game-head b span,.game small{color:var(--blue)}
+.game output{font-family:Plex,monospace;color:var(--ink);font-size:clamp(10px,2.3vw,13px);white-space:nowrap}
+.game canvas{background:color-mix(in srgb,var(--blue) 4%,transparent);outline:1px solid var(--line);border-radius:12px;margin:16px auto}
+.game .meter{height:3px;margin:12px 0;border-radius:2px;overflow:hidden;background:var(--line)}
+.meter i{background:var(--blue);width:100%;height:100%;transform-origin:left}
+.game small{font:12px Plex,monospace}
+.game p{color:var(--ink);margin:8px 0 12px;min-height:1.45em;font-size:14px}
+.game .serve{min-width:116px}
+@media(max-width:360px){.game .game-head b{font-size:21px}}
+@media(max-height:530px) and (orientation:landscape){
+ .egg-konami .game{display:grid;grid-template-columns:minmax(0,1fr) 162px;grid-template-rows:auto auto auto auto 1fr;gap:8px 14px;width:min(calc(100vw - 116px),calc(112dvh + 154px));padding:12px 0}
+ .game .board{grid-column:1;grid-row:1/6;margin:0;align-self:center}
+ .game .game-head{flex-direction:column;align-items:stretch}
+ .game .meter{margin:0}
+ .game .serve{align-self:center}
+ .game .game-head b{font-size:19px}
+ .game small{font-size:10px;margin-bottom:0}
+}
+
+.game canvas:focus{outline:1px solid var(--line)}
+
+@media(prefers-reduced-motion:no-preference){
+ .gallery .project.pending-reveal:not(:focus-within){opacity:0;pointer-events:none}
+}

@@ -1,0 +1,21 @@
+# Local experiments, brand exports and deployment archives
+/brand/
+/glass.*
+/kananhajiyev-netlify.zip
+
+# Unused image drafts
+/assets/demo-day.webp
+/assets/georgia-camp.webp
+/assets/icrr-homepage.webp
+/assets/icrr-issue.webp
+/assets/startup-demo.jpg
+/assets/startup-poster.webp
+/assets/vesto-wordmark.webp
+
+# Local tooling
+.netlify/
+node_modules/
+.env
+.env.*
+.DS_Store
+Thumbs.db
