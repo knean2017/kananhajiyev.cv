@@ -373,6 +373,29 @@ if (field) {
   });
 }
 
+const copyEmail = document.querySelector('.copy-email');
+if (copyEmail) {
+  const address = document.querySelector('.mail span');
+  const label = copyEmail.querySelector('span');
+  let reset;
+  copyEmail.hidden = false;
+  copyEmail.addEventListener('click', async () => {
+    clearTimeout(reset);
+    try {
+      await navigator.clipboard.writeText(address.textContent);
+      label.textContent = 'Copied!';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      label.textContent = 'Selected. Copy manually';
+    }
+    reset = setTimeout(() => { label.textContent = 'Copy email'; }, 2800);
+  });
+}
+
 const gallery = document.querySelector('.gallery');
 if (gallery) {
   function selectArtwork(href) {
