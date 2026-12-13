@@ -6,7 +6,7 @@ const page = tabs.find(t => document.body.classList.contains('story-'+t));
 if (!page && !home) return;
 if(page){
  const info={
-  icrr:['Volume 1 · Issue 1','Six countries, one issue','Choose a country to locate it on the globe. The first issue brought together 19 authors across 12 universities.'],
+  icrr:['ICRR · International reach','Where our authors are based','Our first issue featured authors from six countries. Authors from Lithuania, Pakistan and the United Kingdom have since brought that number to nine.'],
   loom:['Verification simulator','Would this update pass?','Change one worker’s update and watch the coordinator decide which updates to merge. The original records stay on site.'],
   vestofit:['Interactive concept','Build a look','Choose an occasion, then swap individual pieces. This sample wardrobe runs locally with illustrated garments.']
  }[page];
@@ -22,9 +22,26 @@ if(page){
    choices.firstChild.click();
  }
  if(page==='icrr'){
-  stage.innerHTML='<canvas width="880" height="780" aria-label="World map of the six countries represented in the first issue"></canvas><output></output>';
+  const panels=document.querySelectorAll('.office-switch button');
+  for(const tab of panels)tab.onclick=()=>{
+    for(const button of panels){
+      const active=button===tab;
+      button.setAttribute('aria-pressed',String(active));
+      document.getElementById(button.getAttribute('aria-controls')).hidden=!active;
+    }
+  };
+  stage.innerHTML='<canvas width="880" height="780" aria-label="Locations of ICRR authors"></canvas><output></output>';
   const canvas=stage.firstChild, ctx=canvas.getContext('2d');
-  const locations=[['Azerbaijan',47.5,40.4],['Czech Republic',15.5,49.8],['India',79,22],['Spain',-3.7,40],['Turkey',35,39],['United States',-98,39]];
+  const authors=[['Azerbaijan',47.5,40.4],['Czech Republic',15.5,49.8],['India',79,22],['Lithuania',23.9,55.2],['Pakistan',69.3,30.4],['Spain',-3.7,40],['Türkiye',35,39],['United Kingdom',-2.8,54.5],['United States',-98,39]];
+  // Team locations and headcounts from the public ICRR directory, December 2026.
+  const team=[['Azerbaijan',47.5,40.4,30],['United States',-98,39,4],['Pakistan',69.3,30.4,2],['Türkiye',35,39,2],['Brazil',-51,-12,1],['Ghana',-1,7.9,1],['India',79,22,1],['Italy',12.6,42.6,1],['Kazakhstan',67,48,1],['Lithuania',23.9,55.2,1],['Netherlands',5.3,52.2,1],['Nigeria',8.6,9.1,1],['Russia',92,61,1],['Ukraine',31,49,1],['Vietnam',106,16,1]];
+  let locations=authors;
+  const groups=document.createElement('div');
+  groups.className='map-groups';
+  groups.setAttribute('role','group');
+  groups.setAttribute('aria-label','Show countries by group');
+  choices.before(groups);
+  $('.demo-copy').insertAdjacentHTML('beforeend','<a class="under" href="https://icrrjournal.com/team" target="_blank" rel="noopener noreferrer">Explore the team directory ↗</a>');
   const rad=Math.PI/180;
   let land=[],angle=47.5,target=angle,id,selected=0,last;
   function draw(){
@@ -46,10 +63,28 @@ if(page){
    else id=requestAnimationFrame(spin);
    draw();
   }
-  buttons(locations.map(l=>l[0]),i=>{
-    selected=i;target=locations[i][1];stage.lastChild.textContent=locations[i][0];
-    cancelAnimationFrame(id);last=performance.now();id=requestAnimationFrame(spin);
-  });
+  function setGroup(isTeam){
+    locations=isTeam?team:authors;
+    for(const button of groups.children)button.setAttribute('aria-pressed',String(button===groups.children[Number(isTeam)]));
+    $('.demo-copy h2').textContent=isTeam?'The team behind ICRR':info[1];
+    $('.demo-copy p').textContent=isTeam?'49 people across 15 countries work on the journal. The team spans 29 affiliated institutions and includes 23 editors in nine countries.':info[2];
+    canvas.setAttribute('aria-label',isTeam?'Locations of ICRR team members':'Locations of ICRR authors');
+    choices.replaceChildren();
+    buttons(locations.map(l=>l[0]),i=>{
+      selected=i;
+      const [name,lon,,count]=locations[i];
+      target=angle+((lon-angle)%360+540)%360-180;
+      stage.lastChild.textContent=count?name+' · '+count+(count===1?' member':' members'):name;
+      cancelAnimationFrame(id);last=performance.now();id=requestAnimationFrame(spin);
+    });
+  }
+  for(const [i,name] of ['Authors · 9 countries','Team · 15 countries'].entries()){
+    const button=document.createElement('button');
+    button.textContent=name;
+    button.onclick=()=>setGroup(i===1);
+    groups.append(button);
+  }
+  setGroup(false);
   fetch('assets/land.json').then(r=>r.json()).then(points=>{land=points;draw()}).catch(()=>{stage.lastChild.textContent='Map unavailable'});
  }
  if(page==='loom'){

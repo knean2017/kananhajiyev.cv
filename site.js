@@ -108,11 +108,29 @@ if (field) {
     }
     disk([36, 68, 49, 118, 83][i], [.045,.066,.054,.089,.072][i], planet);
   }
-  // Distribute orbit sites across the whole wave, including its outer rows.
+  // Pair nearby points on the sheet and the orbital plane. Reuse the same
+  // pairing in both directions, even when a shortcut interrupts the motion.
   const sites = [];
-  orbitPoints.forEach((point, i) => {
-    sites[Math.floor((i + .5) * 3456 / orbitPoints.length)] = point;
+  const slots = Array.from(orbitPoints, (_,i)=>{
+    const index=Math.floor((i+.5)*3456/orbitPoints.length);
+    const u=index%72/71*2-1, v=Math.floor(index/72)/47*2-1;
+    return {index, x:u*Math.sqrt(1-v*v/2), y:v*Math.sqrt(1-u*u/2)};
   });
+  const polar=({x,y})=>Math.atan2(y,x);
+  const radius2=({x,y})=>x*x+y*y;
+  const targets=orbitPoints.map(point=>{
+    const i=planets.indexOf(point.planet);
+    const r=i<0?0:planets[i].radius;
+    return {point,x:point.x+r*Math.cos(i*2.4),y:point.y/.68+r*Math.sin(i*2.4)};
+  });
+  slots.sort((a,b)=>polar(a)-polar(b));
+  targets.sort((a,b)=>polar(a)-polar(b));
+  for(let start=0;start<slots.length;start+=32){
+    const byRadius=(a,b)=>radius2(a)-radius2(b);
+    const sector=slots.slice(start,start+32).sort(byRadius);
+    const points=targets.slice(start,start+32).sort(byRadius);
+    sector.forEach(({index},j)=>{sites[index]=points[j].point});
+  }
 
   document.fonts.ready.then(() => {
     const pixels = markPixels();
@@ -214,6 +232,13 @@ if (field) {
         if (dot < .1) continue;
         drawX = width / 2 + ((px - width / 2) * waveWeight + dx) / total;
         py = height / 2 + ((py - height / 2) * waveWeight + dy) / total;
+        if(orbitWeight && orbitWeight<total){
+          // A gentle tangential arc vanishes at both endpoints.
+          const arc=.68*orbitWeight*(total-orbitWeight)/(total*total);
+          const rx=drawX-width/2, ry=py-height/2;
+          drawX-=ry*arc;
+          py+=rx*arc;
+        }
         ctx.moveTo(drawX + dot, py);
         ctx.arc(drawX, py, dot, 0, Math.PI * 2);
       }

@@ -303,3 +303,33 @@ html:has(.egg-konami[open]){overflow:hidden}
 
 /* Extra drawing room for the outer wave samples without resizing its core. */
 .hero .dot-field canvas{position:absolute;top:0;left:-11%;width:122%}
+
+.map-groups{display:flex;flex-wrap:wrap;gap:4px;margin-top:24px}
+#experiment .map-groups button{font-size:clamp(13px,1.12vw,17px);padding:10px 8px;border-bottom:2px solid #702b3330}
+#experiment .map-groups button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);font-weight:650}
+.story-icrr .choices{gap:6px;margin:18px 0}
+.story-icrr .stage{align-self:center}
+@media(max-width:780px){
+ .story-icrr #experiment{gap:18px}
+ .story-icrr .demo-copy{display:contents}
+ .story-icrr .demo-copy :is(h2,p,.choices,.map-groups){margin:0}
+ .story-icrr .stage{grid-row:5;width:100%}
+ .story-icrr .stage canvas{max-height:32svh;object-fit:contain}
+ .story-icrr .stage output{font-size:19px;margin-bottom:14px}
+ #experiment .choices button{padding:8px 12px;font-size:14px}
+}
+
+.office-preview{padding:clamp(18px,3.2vw,52px);background:#fffcf6;border:1px solid #702b3338;border-radius:12px;box-shadow:0 12px 32px #4720250c}
+.office-brand{display:flex;align-items:center;gap:14px;font:clamp(23px,2.6vw,44px) Georgia,serif;letter-spacing:-.04em;color:var(--accent)}
+.office-brand img{object-fit:contain}
+.office-switch{display:flex;margin:26px 0 12px;padding:4px;border-radius:9px;background:#f1eae0}
+.office-switch button{flex:1;border:0;border-radius:6px;background:transparent;color:var(--accent);padding:12px 4px;font:600 16px Instrument;cursor:pointer}
+.office-switch [aria-pressed=true]{background:var(--accent);color:white}
+.office-preview dl{margin:0}
+.office-preview dt{font-weight:650;font-size:18px;padding-top:16px}
+.office-preview dd{margin:4px 0 0;font-size:15px;line-height:1.4;color:#704e4d;padding-bottom:16px;border-bottom:1px solid #702b3325}
+.office-preview dd:last-child{border:0;padding-bottom:0}
+@media(prefers-reduced-motion:no-preference){
+ .office-preview dl{animation:office-in .28s ease-out both}
+ @keyframes office-in{from{opacity:0;transform:translateY(5px)}}
+}
