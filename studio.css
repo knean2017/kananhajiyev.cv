@@ -124,9 +124,9 @@ header,.plate.journal,.plate.lab,.plate.wardrobe{view-transition-name:none}
  .cvfile .under{grid-column:1/-1;grid-row:3;justify-self:start}
 }
 @media(prefers-reduced-motion:no-preference){
- .gallery .opening .plate :is(.journal-window,.screen,.look){animation:open-art .17s ease-out forwards}
- .gallery .opening .projectinfo{transition:opacity .17s;opacity:.55}
- @keyframes open-art{from{scale:1}to{scale:1.065}}
+ .gallery .opening .plate :is(.journal-window,.screen,.look){animation:open-art 1.15s cubic-bezier(.17,.58,.24,1) forwards}
+ .gallery .opening .projectinfo{transition:opacity .35s;opacity:.7}
+ @keyframes open-art{from{scale:1}to{scale:1.085}}
  .case-arrival .casehero .plate{animation:case-art .68s cubic-bezier(.2,.72,.2,1) both}
  .case-arrival .casehero>div:first-child{animation:caption-enter .52s .12s both}
  @keyframes case-art{from{opacity:.3;translate:0 32px;scale:.95}}
@@ -300,3 +300,6 @@ html:has(.egg-konami[open]){overflow:hidden}
   }
   .caseend{padding-bottom:calc(45px + var(--bottom-inset))}
 }
+
+/* Extra drawing room for the outer wave samples without resizing its core. */
+.hero .dot-field canvas{position:absolute;top:0;left:-11%;width:122%}

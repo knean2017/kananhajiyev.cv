@@ -134,8 +134,19 @@ if (field) {
     paint();
   });
 
+  // Continue the same surface beyond its 72 by 48 samples. The extra
+  // samples have no letter or orbit destination, so they disappear on morph.
+  const extraX=8, extraZ=6, stride=72+2*extraX;
+  const rim=Float32Array.from({length:stride*(48+2*extraZ)},(_,i)=>{
+    const col=i%stride-extraX, row=Math.floor(i/stride)-extraZ;
+    const outsideX=Math.max(0,-col,col-71)/extraX;
+    const outsideZ=Math.max(0,-row,row-47)/extraZ;
+    const t=Math.min(1,Math.hypot(outsideX,outsideZ));
+    return 1-t*t*(3-2*t);
+  });
+  let pad=0;
   function paint() {
-    ctx.clearRect(0, 0, width, height);
+    ctx.clearRect(-pad, 0, width+2*pad, height);
     const size = Math.min((width - 10) / 2.42, (height - 10) / 2.16);
     if (size <= 0) return;
     const orbitSize = Math.min(width * .48, height * .59);
@@ -150,10 +161,15 @@ if (field) {
         planet.y = planet.radius * .68 * Math.sin(angle);
       });
     }
-    for (let row = 0; row < 48; row++) {
+    const extended=waveWeight>.001;
+    const rows=extended?extraZ:0, cols=extended?extraX:0;
+    for (let row = -rows; row < 48+rows; row++) {
       const z = row / 47 * 2 - 1;
       ctx.beginPath();
-      for (let col = 0; col < 72; col++) {
+      for (let col = -cols; col < 72+cols; col++) {
+        const added=row<0 || row>47 || col<0 || col>71;
+        const fade=added ? rim[(row+extraZ)*stride+col+extraX] : 1;
+        if(fade<.001)continue;
         const x = col / 71 * 2 - 1;
         const px = width * .5 + size * (x * .96 + z * .24);
         const baseline = height * .5 + size * (z * .49 - x * .17);
@@ -174,7 +190,7 @@ if (field) {
           py = height / 2 + Math.sign(offset) * margin * (.8 + .2 * Math.tanh(edge));
         }
         let dot = Math.max(.7, size * (.0037 + .0016 * (z + 1)));
-        const index = row * 72 + col;
+        const index = added ? -1 : row * 72 + col;
         const point = destinations[index], site = sites[index];
         const markWeight = point ? ink : 0;
         const orbitWeight = site ? space : 0;
@@ -182,7 +198,7 @@ if (field) {
         if (total < .001) continue;
         // Missing destinations fade in place instead of crossing a rectangular grid.
         let dx = 0, dy = 0;
-        dot *= waveWeight;
+        dot *= waveWeight * fade;
         if (markWeight) {
           dx += (point.x - 180) * glyphSize / 180 * ink;
           dy += (point.y - 110) * glyphSize / 180 * ink;
@@ -245,7 +261,7 @@ if (field) {
   }
   trigger.addEventListener('click', typeName);
   function bend(event) {
-    const bounds = field.getBoundingClientRect();
+    const bounds = field.parentElement.getBoundingClientRect();
     pointerX = (event.clientX - bounds.left) / bounds.width;
     pointerY = (event.clientY - bounds.top) / bounds.height;
     targetStrength = 1;
@@ -259,12 +275,13 @@ if (field) {
   field.addEventListener('pointerleave', () => { targetStrength = 0; });
   field.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') targetStrength = 0; });
   new ResizeObserver(() => {
-    width = field.clientWidth;
+    width = field.parentElement.clientWidth;
+    pad = (field.clientWidth-width)/2;
     height = field.clientHeight;
     const ratio = Math.min(devicePixelRatio, 2);
-    field.width = Math.round(width * ratio);
+    field.width = Math.round(field.clientWidth * ratio);
     field.height = Math.round(height * ratio);
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.setTransform(ratio, 0, 0, ratio, pad*ratio, 0);
     paint();
   }).observe(field);
   new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); }).observe(field);
@@ -527,6 +544,25 @@ if (gallery) {
     });
   }
   window.addEventListener('pagehide',()=>playing.forEach((_,card)=>settle(card)));
+  // Warm only the small case documents. The gallery already displays the hero images.
+  if(!navigator.connection?.saveData && !/2g/.test(navigator.connection?.effectiveType || '')){
+    const nearWork=new IntersectionObserver(entries=>{
+      for(const entry of entries){
+        if(!entry.isIntersecting)continue;
+        nearWork.unobserve(entry.target);
+        const url=entry.target.href;
+        const hint=document.createElement('link');
+        if(hint.relList.supports('prefetch')){
+          hint.rel='prefetch';
+          hint.href=url;
+          document.head.append(hint);
+        }else{
+          fetch(url,{mode:'same-origin',priority:'low'}).catch(()=>{});
+        }
+      }
+    },{rootMargin:'900px 0px'});
+    for(const link of gallery.querySelectorAll('.case-link'))nearWork.observe(link);
+  }
   let opening;
   window.addEventListener('pageshow',()=>{
     opening?.classList.remove('opening');
@@ -542,14 +578,9 @@ if (gallery) {
     selectArtwork(artwork);
     history.replaceState({ ...history.state, artwork, galleryY: scrollY }, '');
     if(reduced.matches)return;
-    event.preventDefault();
+    // Let native navigation run immediately, in parallel with the lift.
     opening=card;
     card.classList.add('opening');
-    // Start moving on the source page even on a cold navigation.
-    const motion=card.getAnimations({subtree:true}).find(a=>a.animationName==='open-art');
-    const navigate=()=>{if(opening===card)location.assign(artwork)};
-    if(motion)motion.finished.then(navigate,navigate);
-    else navigate();
   });
   window.addEventListener('pageshow', event => {
     const returning = event.persisted || performance.getEntriesByType('navigation')[0]?.type === 'back_forward';

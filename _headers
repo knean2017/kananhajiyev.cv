@@ -1,0 +1,22 @@
+/icrr
+  Cache-Control: public, max-age=300
+/loom
+  Cache-Control: public, max-age=300
+/vestofit
+  Cache-Control: public, max-age=300
+/icrr.html
+  Cache-Control: public, max-age=300
+/loom.html
+  Cache-Control: public, max-age=300
+/vestofit.html
+  Cache-Control: public, max-age=300
+/studio.css
+  Cache-Control: public, max-age=300
+/style.css
+  Cache-Control: public, max-age=300
+/site.js
+  Cache-Control: public, max-age=300
+/studio.js
+  Cache-Control: public, max-age=300
+/assets/*
+  Cache-Control: public, max-age=300
