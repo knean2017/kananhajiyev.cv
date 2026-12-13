@@ -277,3 +277,26 @@ html:has(.egg-konami[open]){overflow:hidden}
   .email-picker:not([open]) .mail-options{opacity:0;transform:scale(.94);pointer-events:none}
   @starting-style{.email-picker[open] .mail-options{opacity:0;transform:scale(.94)}}
 }
+
+/* Keep controls clear of the home indicator and paint through the bottom inset. */
+@media (pointer:coarse), (max-width:720px){
+  :root{
+    --pad:max(20px,5vw,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px));
+    --top-inset:env(safe-area-inset-top,0px);
+    --bottom-inset:env(safe-area-inset-bottom,0px);
+    scroll-padding-top:calc(85px + var(--top-inset));
+  }
+  header{padding-top:var(--top-inset);height:calc(68px + var(--top-inset))}
+  @media(max-width:720px){header{height:calc(60px + var(--top-inset))}}
+  .portfolio{background-color:#141820}
+  .portfolio:has(.after-hours){background-color:#101013}
+  .portfolio body{background-color:var(--paper)}
+  footer{padding-bottom:calc(clamp(65px,8vw,150px) + var(--bottom-inset))}
+  .egg-konami[open]{padding-block:var(--top-inset) var(--bottom-inset)}
+  .egg-konami .exit{top:calc(12px + var(--top-inset))}
+  .egg-konami .pause{top:calc(12px + var(--top-inset))}
+  @media(max-height:530px) and (orientation:landscape){
+    .egg-konami .pause{top:calc(60px + var(--top-inset))}
+  }
+  .caseend{padding-bottom:calc(45px + var(--bottom-inset))}
+}

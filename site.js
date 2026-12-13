@@ -1018,6 +1018,7 @@ function arcade(mode){
     running=true;button.hidden=true;pauseButton.hidden=false;
     canvas.tabIndex=-1;canvas.focus({preventScroll:true});
     hint.textContent='Move with A / D, arrows, mouse or touch.';
+    if(restart)return resumeCountdown();
     last=performance.now();frame=requestAnimationFrame(tick);
   }
   serve();update();draw();
